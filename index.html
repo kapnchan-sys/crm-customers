@@ -617,7 +617,7 @@ async function saveCustomer(){
     birthday: rocToISO(document.getElementById('fi-bd').value.trim())||null,
     address: document.getElementById('fi-ad').value.trim()||null,
     notes:   document.getElementById('fi-nt').value.trim()||null,
-    group_name: document.getElementById('fi-grp').value.trim()||null,
+    group_name: getGroupValue(),
     tags: document.getElementById('fi-tags').value.trim()||null,
   };
   try{
@@ -800,7 +800,7 @@ function formHTML(c){
     <div class="fgrid">
       <div class="fg"><label class="fl">姓名 *</label><input class="fi" id="fi-name" placeholder="王小明" value="${esc(c?c.name:'')}"></div>
       <div class="fg"><label class="fl">公司名稱</label><input class="fi" id="fi-co" placeholder="XX 有限公司" value="${esc(c&&c.company?c.company:'')}"></div>
-      <div class="fg s2"><label class="fl">來源／分社／群組</label><input class="fi" id="fi-grp" placeholder="例：信義分社、朋友、同學會..." value="${esc(c&&c.group_name?c.group_name:'')}"></div>
+      <div class="fg s2"><label class="fl">來源／分社／群組</label>${groupSelectHTML(c&&c.group_name?c.group_name:'')}<input class="fi" id="fi-grp-new" placeholder="輸入新群組名稱" style="display:none;margin-top:6px"></div>
     </div>
   </div>
   <div class="dsec"><div class="dsec-t">聯絡方式</div>
@@ -904,6 +904,23 @@ function openView(id){
   showDrawer();
 }
 
+function groupSelectHTML(cur){
+  const groups=[...new Set(all.map(x=>x.group_name).filter(Boolean))];
+  if(cur&&!groups.includes(cur)) groups.push(cur);
+  groups.sort((x,y)=>x.localeCompare(y,'zh'));
+  return '<select class="fi" id="fi-grp" onchange="onGrpChange()"><option value="">（不指定）</option>'+
+    groups.map(g=>`<option value="${esc(g)}"${g===cur?' selected':''}>${esc(g)}</option>`).join('')+
+    '<option value="__new__">＋ 新增群組…</option></select>';
+}
+function onGrpChange(){
+  const sel=document.getElementById('fi-grp'),n=document.getElementById('fi-grp-new');
+  if(sel.value==='__new__'){n.style.display='block';n.focus();}else{n.style.display='none';n.value='';}
+}
+function getGroupValue(){
+  const sel=document.getElementById('fi-grp');
+  if(sel.value==='__new__') return document.getElementById('fi-grp-new').value.trim()||null;
+  return sel.value||null;
+}
 function bindDrawerEvents(){
   document.getElementById('btn-save').onclick=saveCustomer;
   document.getElementById('btn-close2').onclick=closeDrawer;
